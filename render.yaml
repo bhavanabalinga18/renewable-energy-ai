@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: renewable-energy-ai
+    runtime: docker
+    plan: standard          # >= 2 GB RAM recommended; 1 instance only (jobs run in-process, SQLite)
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - {key: RE_AI_ROOT, value: /app}
+      - {key: CORS_ORIGINS, value: "https://renewable-energy-ai.onrender.com"}
+    disk:
+      name: data
+      mountPath: /app/artifacts   # persistent models, runs, DB
+      sizeGB: 10

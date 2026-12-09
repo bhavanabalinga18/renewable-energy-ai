@@ -1,0 +1,24 @@
+services:
+  backend:
+    build: .
+    env_file: .env.example
+    restart: unless-stopped
+    volumes:
+      - ./artifacts:/app/artifacts   # persistent: models, runs, database
+      - ./data:/app/data             # persistent: uploaded + processed datasets
+    expose: ["8000"]
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/api/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports: ["8080:80"]
+# For production PostgreSQL add a `db` service and set DATABASE_URL accordingly.
+# Terminate HTTPS in front of this (cloud load balancer, Caddy, or Nginx + certbot).
